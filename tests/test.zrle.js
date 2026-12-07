@@ -101,7 +101,7 @@ describe('ZRLE decoder', function () {
     it('should handle the RLE Tile subencoding', function () {
         let done = testDecodeRect(decoder, 0, 0, 4, 4,
                                   [0x00, 0x00, 0x00, 0x0d, 0x78, 0x5e,
-                                   0x6a, 0x60, 0x60, 0xf8, 0x2f, 0x00,
+                                   0x6a, 0x60, 0x60, 0xf8, 0xcf, 0x0f,
                                    0x00, 0x00, 0x00, 0xff, 0xff],
                                   display, 24);
 
@@ -133,6 +133,13 @@ describe('ZRLE decoder', function () {
 
         expect(done).to.be.true;
         expect(display).to.have.displayed(targetData);
+    });
+
+    it('should fail on an RLE run longer than the tile', function () {
+        // One run of 17 pixels (length byte 0x10) for a 4x4 tile
+        let data = [0x00, 0x00, 0x00, 0x0d, 0x78, 0x5e, 0x6a, 0x60, 0x60,
+                    0xf8, 0x2f, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff];
+        expect(() => testDecodeRect(decoder, 0, 0, 4, 4, data, display, 24)).to.throw();
     });
 
     it('should fail on an invalid subencoding', function () {
