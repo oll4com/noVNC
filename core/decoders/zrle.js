@@ -130,6 +130,9 @@ export default class ZRLEDecoder {
         while (i < tileSize) {
             const pixel = this._readPixels(1);
             const length = this._readRLELength();
+            if (i + length > tileSize) {
+                throw new Error('Too big rle length: ' + length + ', allowed length is: ' + (tileSize - i));
+            }
             for (let j = 0; j < length; j++) {
                 data[i * 4] = pixel[0];
                 data[i * 4 + 1] = pixel[1];
